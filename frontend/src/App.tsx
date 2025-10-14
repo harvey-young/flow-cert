@@ -201,7 +201,7 @@ function App() {
   }
 
   const getStatusBadge = (status: string) => {
-    const variants: { [key: string]: { variant: "default" | "secondary" | "destructive" | "outline", icon: any } } = {
+    const variants: { [key: string]: { variant: "default" | "secondary" | "destructive" | "outline", icon: React.ComponentType<{ className?: string }> | null } } = {
       active: { variant: "default", icon: CheckCircle },
       expired: { variant: "destructive", icon: XCircle },
       expiring_soon: { variant: "outline", icon: AlertTriangle },
