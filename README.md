@@ -162,6 +162,14 @@ Frontend URL: https://certification-management-app-gen75r2t.devinapps.com
 - This is a proof of concept implementation
 - For production use, integrate with a persistent database (PostgreSQL, MongoDB, etc.)
 
+## Testing
+
+To run lint checks:
+```bash
+cd frontend
+npm run lint
+```
+
 ## License
 
 MIT
