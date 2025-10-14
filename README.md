@@ -1,17 +1,26 @@
-# UAE Food Safety Compliance Manager
+# FlowCert (فلو سيرت)
+> WhatsApp-first compliance tracking for UAE SMEs — F&B & salon focus  
+> **Tagline:** Never miss a renewal again.
 
-A comprehensive web application for managing certifications, compliance, training, and health & safety records for food and beverage workers in the UAE.
+## What it does
+- Sector & emirate templates (Dubai/Abu Dhabi/Sharjah)
+- Staff certification tracking (PIC / Basic Food Safety / salon hygiene)
+- Permit & inspection reminders + evidence vault
+- WhatsApp alerts with one-tap actions (Mark done / Assign / Upload)
+- Multi-branch dashboard
+- Bilingual UI (EN / AR)
 
-## Features
+## Business case
+SMEs face renewal-heavy compliance with fines for lapses. POS and HRMS tools don't track sector permits or inspections.  
+FlowCert fills that gap with a UAE-specific, WhatsApp-native workflow.
 
-- **Worker Management**: Add, view, and track all workers with complete profile information
-- **Certifications Tracking**: Manage multiple certification types (Food Handler, HACCP, Allergen Awareness, Fire Safety, First Aid, Health Screening)
-- **Training Management**: Schedule and track training sessions with completion status
-- **Health & Safety Records**: Document inspection findings and corrective actions
-- **Compliance Tracking**: Monitor regulatory compliance and identify issues
-- **Dashboard**: Real-time statistics and insights
+**Pricing**  
+Starter AED 99 / mo • Team AED 299 / mo • Pro AED 599 / mo (message fees @ cost)
 
-## Tech Stack
+**Target users**  
+F&B outlets • Salons • Spas (1-10 branches)
+
+## Architecture
 
 ### Backend
 - FastAPI (Python)
