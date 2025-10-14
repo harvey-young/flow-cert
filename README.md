@@ -10,6 +10,7 @@ A comprehensive web application for managing certifications, compliance, trainin
 - **Health & Safety Records**: Document inspection findings and corrective actions
 - **Compliance Tracking**: Monitor regulatory compliance and identify issues
 - **Dashboard**: Real-time statistics and insights
+- **WhatsApp Integration**: Send notifications and receive document uploads via WhatsApp Business API
 
 ## Tech Stack
 
@@ -155,6 +156,61 @@ Frontend URL: https://certification-management-app-gen75r2t.devinapps.com
 
 ### Dashboard
 - `GET /dashboard/stats` - Get dashboard statistics
+
+### WhatsApp Integration
+- `GET /whatsapp/webhook` - Webhook verification (used by Meta)
+- `POST /whatsapp/webhook` - Receive WhatsApp messages
+- `GET /whatsapp/config` - Check WhatsApp configuration status
+- `POST /notifications/certification-reminder/{id}` - Send certification reminder via WhatsApp
+- `POST /notifications/training-reminder/{id}` - Send training reminder via WhatsApp
+
+### Documents (from WhatsApp uploads)
+- `GET /documents` - Get all uploaded documents
+- `GET /documents/{id}` - Get specific document
+- `POST /documents/{doc_id}/associate-worker/{worker_id}` - Associate document with worker
+- `POST /documents/{doc_id}/associate-certification/{cert_id}` - Associate document with certification
+- `DELETE /documents/{id}` - Delete document
+
+## WhatsApp Business Integration
+
+This application includes WhatsApp Business API integration for:
+- Sending automated certification and training reminders to workers
+- Receiving document uploads (certificates, IDs) from workers via WhatsApp
+
+### Setup Instructions
+
+See [backend/WHATSAPP_SETUP.md](backend/WHATSAPP_SETUP.md) for detailed setup instructions.
+
+Quick setup:
+1. Create a Meta Developer account and WhatsApp Business app
+2. Get your credentials from Meta Developer Console
+3. Copy `backend/.env.example` to `backend/.env`
+4. Add your WhatsApp credentials to `.env`:
+   - `WHATSAPP_ACCESS_TOKEN`
+   - `WHATSAPP_PHONE_NUMBER_ID`
+   - `WHATSAPP_BUSINESS_ACCOUNT_ID`
+   - `WHATSAPP_VERIFY_TOKEN` (you create this)
+   - `WHATSAPP_APP_SECRET`
+5. Configure webhooks in Meta Developer Console
+6. Test the integration
+
+### Usage
+
+**Send Notifications:**
+```bash
+# Send certification expiry reminder
+POST /notifications/certification-reminder/1
+
+# Send training reminder
+POST /notifications/training-reminder/1
+```
+
+**Workers Upload Documents:**
+1. Workers receive WhatsApp notification
+2. Workers send documents/photos as attachments to your WhatsApp Business number
+3. System automatically downloads and stores documents
+4. Workers receive confirmation message
+5. Admins can view and manage documents via API
 
 ## Important Notes
 

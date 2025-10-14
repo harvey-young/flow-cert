@@ -4,6 +4,10 @@ from pydantic import BaseModel
 from datetime import date, datetime
 from typing import List, Optional
 from enum import Enum
+from .whatsapp_webhook import router as whatsapp_router
+from .whatsapp_service import whatsapp_service
+from .document_storage import document_storage
+from .config import whatsapp_config
 
 app = FastAPI()
 
@@ -15,6 +19,8 @@ app.add_middleware(
     allow_methods=["*"],  # Allows all methods
     allow_headers=["*"],  # Allows all headers
 )
+
+app.include_router(whatsapp_router)
 
 class CertificationStatus(str, Enum):
     ACTIVE = "active"
@@ -314,3 +320,105 @@ async def get_dashboard_stats():
         "completed_trainings": completed_trainings,
         "compliance_issues": compliance_issues
     }
+
+@app.get("/whatsapp/config")
+async def get_whatsapp_config():
+    """Get WhatsApp configuration status"""
+    return {
+        "is_configured": whatsapp_config.is_configured(),
+        "missing_credentials": whatsapp_config.get_missing_credentials(),
+        "api_version": whatsapp_config.api_version
+    }
+
+@app.post("/notifications/certification-reminder/{certification_id}")
+async def send_certification_reminder(certification_id: int):
+    """Send WhatsApp reminder for a certification"""
+    cert = next((c for c in certifications_db if c.id == certification_id), None)
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+    
+    worker = next((w for w in workers_db if w.id == cert.worker_id), None)
+    if not worker:
+        raise HTTPException(status_code=404, detail="Worker not found")
+    
+    try:
+        result = await whatsapp_service.send_certification_reminder(
+            worker_name=worker.name,
+            phone=worker.phone,
+            cert_type=cert.type.value.replace("_", " ").title(),
+            expiry_date=str(cert.expiry_date)
+        )
+        return {"status": "success", "message": "Reminder sent", "whatsapp_response": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/notifications/training-reminder/{training_id}")
+async def send_training_reminder(training_id: int):
+    """Send WhatsApp reminder for a training"""
+    training = next((t for t in trainings_db if t.id == training_id), None)
+    if not training:
+        raise HTTPException(status_code=404, detail="Training not found")
+    
+    worker = next((w for w in workers_db if w.id == training.worker_id), None)
+    if not worker:
+        raise HTTPException(status_code=404, detail="Worker not found")
+    
+    try:
+        result = await whatsapp_service.send_training_reminder(
+            worker_name=worker.name,
+            phone=worker.phone,
+            training_title=training.title,
+            scheduled_date=str(training.scheduled_date)
+        )
+        return {"status": "success", "message": "Reminder sent", "whatsapp_response": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/documents")
+async def get_documents(worker_id: Optional[int] = None, from_phone: Optional[str] = None):
+    """Get all documents with optional filtering"""
+    documents = document_storage.get_documents(worker_id=worker_id, from_phone=from_phone)
+    return documents
+
+@app.get("/documents/{doc_id}")
+async def get_document(doc_id: str):
+    """Get a specific document by ID"""
+    doc = document_storage.get_document(doc_id)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return doc
+
+@app.post("/documents/{doc_id}/associate-worker/{worker_id}")
+async def associate_document_with_worker(doc_id: str, worker_id: int):
+    """Associate a document with a worker"""
+    worker = next((w for w in workers_db if w.id == worker_id), None)
+    if not worker:
+        raise HTTPException(status_code=404, detail="Worker not found")
+    
+    success = document_storage.associate_with_worker(doc_id, worker_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    return {"status": "success", "message": "Document associated with worker"}
+
+@app.post("/documents/{doc_id}/associate-certification/{certification_id}")
+async def associate_document_with_certification(doc_id: str, certification_id: int):
+    """Associate a document with a certification"""
+    cert = next((c for c in certifications_db if c.id == certification_id), None)
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certification not found")
+    
+    success = document_storage.associate_with_certification(doc_id, certification_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    return {"status": "success", "message": "Document associated with certification"}
+
+@app.delete("/documents/{doc_id}")
+async def delete_document(doc_id: str):
+    """Delete a document"""
+    success = document_storage.delete_document(doc_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    return {"message": "Document deleted successfully"}
