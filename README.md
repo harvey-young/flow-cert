@@ -114,7 +114,7 @@ npm run build
 # Deploy the dist/ folder
 ```
 
-Frontend URL: https://certification-management-app-gen75r2t.devinapps.com
+Frontend URL: _(not yet deployed)_
 
 ## API Endpoints
 
